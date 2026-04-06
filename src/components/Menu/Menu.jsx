@@ -1,4 +1,4 @@
-import { useState, useContext } from "react";
+import { useState, useContext, useMemo } from "react";
 import { CartContext } from "../../context/CartContext";
 
 export default function Menu() {
@@ -43,38 +43,55 @@ export default function Menu() {
     ]
   };
 
-  const filteredItems = menu[tab].filter(item =>
-    item.name.toLowerCase().includes(search.toLowerCase())
-  );
+  // memoized filter for performance (good practice)
+  const filteredItems = useMemo(() => {
+    return menu[tab].filter((item) =>
+      item.name.toLowerCase().includes(search.toLowerCase())
+    );
+  }, [tab, search]);
 
   return (
     <section id="menu" className="menu">
       <h2>Our Menu</h2>
 
+      {/* SEARCH */}
       <input
         type="text"
-        placeholder="Search food..."
+        placeholder="Search items..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         className="menu-search"
       />
 
+      {/* TABS */}
       <div className="menu-tabs">
-        <button onClick={() => setTab("food")}>Food</button>
-        <button onClick={() => setTab("drinks")}>Drinks</button>
-        <button onClick={() => setTab("desserts")}>Desserts</button>
+        {["food", "drinks", "desserts"].map((type) => (
+          <button
+            key={type}
+            className={tab === type ? "active" : ""}
+            onClick={() => setTab(type)}
+          >
+            {type.charAt(0).toUpperCase() + type.slice(1)}
+          </button>
+        ))}
       </div>
 
+      {/* ITEMS */}
       <div className="menu-items">
         {filteredItems.length === 0 ? (
-          <p>No items found</p>
+          <p className="empty-msg">No items found</p>
         ) : (
           filteredItems.map((item, i) => (
             <div key={i} className="menu-item">
-              <span>{item.name}</span>
-              <span>₹{item.price}</span>
+              <div className="menu-info">
+                <span className="menu-name">{item.name}</span>
+                <span className="menu-price">₹{item.price}</span>
+              </div>
 
-              <button onClick={() => addToCart(item)}>
+              <button
+                className="menu-add-btn"
+                onClick={() => addToCart(item)}
+              >
                 Add
               </button>
             </div>
@@ -82,8 +99,9 @@ export default function Menu() {
         )}
       </div>
 
+      {/* CTA */}
       <a href="#cart" className="menu-cart-btn">
-        Go to Order
+        View Order
       </a>
     </section>
   );

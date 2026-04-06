@@ -24,7 +24,9 @@
   justify-content: center;
   align-items: center;
 }
-
+.hero {
+  margin-bottom: 80px;
+}
 /* IMAGE */
 .hero-img {
   width: 100%;
